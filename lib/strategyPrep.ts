@@ -6,8 +6,8 @@
 
 export const PREP_PATH = "/infor-strategisamtalet";
 
-/* Ola's video (1080p mp4 in public/videos, made from the original .mov). */
-export const PREP_VIDEO_SRC = "/videos/infor-motet.mp4";
+/* Ola's video (1080p mp4 in public/videos, made from "Ola uppdaterad.mov", nov 2026). */
+export const PREP_VIDEO_SRC = "/videos/infor-motet-v2.mp4";
 
 /*
  * Brevo sign-up form "Strategisamtal bokade" → list "Strategisamtal bokade".
