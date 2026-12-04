@@ -1,8 +1,14 @@
 /*
- * Meta (Facebook) Pixel, loaded for every visitor (decided by the site owner;
- * disclosed in the cookie banner and privacy policy).
+ * Meta (Facebook) Pixel, loaded ONLY after the visitor has accepted
+ * "Analys & marknadsföring" in the cookie banner (lib/consent.ts).
  *
- * Events sent to Meta:
+ * - No choice yet:  nothing is loaded and no cookie is set. The current page and
+ *                   any events wait in memory and are sent if the visitor accepts.
+ * - Accepted:       the pixel loads and everything that was waiting is sent.
+ * - Declined:       nothing is sent. If the visitor withdraws consent later, the pixel
+ *                   is told to stop (consent revoke) and the _fbp/_fbc cookies are removed.
+ *
+ * Events sent to Meta (with consent):
  * - PageView                    every page
  * - Lead + CompleteRegistration webinar signup on the paid page /webinar (confirmed by Brevo)
  * - WebinarRegistrationOrganic (custom) webinar signup on /live-webinar (confirmed by Brevo)
@@ -13,6 +19,8 @@
  * - WarmupFormSubmitted (custom) webinar warm-up questionnaire sent (/webinar/uppvarmning)
  * - StrategyPrepSubmitted (custom) self-assessment before a strategy call (/infor-strategisamtalet)
  */
+
+import { readConsent, type ConsentPrefs } from "@/lib/consent";
 
 export const META_PIXEL_ID = "1519376236089915";
 
@@ -31,11 +39,29 @@ declare global {
   }
 }
 
-let lastPageView: string | null = null;
+type ConsentState = "granted" | "denied" | "unknown";
 
-/* Loads the pixel script and runs init once (Meta's standard base code). */
-export function loadMetaPixel() {
-  if (typeof window === "undefined" || window.fbq) return;
+let lastPageView: string | null = null;
+const pendingEvents: unknown[][] = [];
+let listening = false;
+let revoked = false;
+
+function consentState(): ConsentState {
+  const prefs = readConsent();
+  if (!prefs) return "unknown";
+  return prefs.analytics ? "granted" : "denied";
+}
+
+/* Meta's standard base code. Only called once consent is granted. */
+function injectPixel() {
+  if (window.fbq) {
+    // Loaded earlier in this visit, then consent was withdrawn and given again.
+    if (revoked) {
+      window.fbq("consent", "grant");
+      revoked = false;
+    }
+    return;
+  }
   const fbq = function (...args: unknown[]) {
     if (fbq.callMethod) fbq.callMethod(...args);
     else fbq.queue.push(args);
@@ -55,24 +81,87 @@ export function loadMetaPixel() {
   fbq("init", META_PIXEL_ID);
 }
 
-/* One PageView per page, even if React runs the effect twice. */
-export function trackMetaPageView(path: string) {
-  if (typeof window === "undefined" || lastPageView === path) return;
-  loadMetaPixel();
+function deleteMetaCookies() {
+  const host = window.location.hostname;
+  const root = host.replace(/^www\./, "");
+  const domains = ["", `; domain=${host}`, `; domain=.${root}`];
+  for (const name of ["_fbp", "_fbc"]) {
+    for (const domain of domains) {
+      document.cookie = `${name}=; Max-Age=0; path=/${domain}`;
+    }
+  }
+}
+
+function sendPageView(path: string) {
+  if (lastPageView === path) return;
+  injectPixel();
   lastPageView = path;
   window.fbq?.("track", "PageView");
+}
+
+function onConsentChange(event: Event) {
+  const prefs = (event as CustomEvent<ConsentPrefs>).detail;
+
+  if (prefs?.analytics) {
+    // Accepted: send the page the visitor is on, then whatever was waiting.
+    lastPageView = null;
+    sendPageView(window.location.pathname);
+    for (const args of pendingEvents.splice(0)) window.fbq?.(...args);
+    return;
+  }
+
+  // Declined or withdrawn.
+  pendingEvents.length = 0;
+  lastPageView = null;
+  if (window.fbq) {
+    window.fbq("consent", "revoke");
+    revoked = true;
+  }
+  deleteMetaCookies();
+}
+
+function ensureConsentListener() {
+  if (listening || typeof window === "undefined") return;
+  listening = true;
+  window.addEventListener("cookie-consent-change", onConsentChange);
+}
+
+/* Sends now with consent, waits while the visitor hasn't chosen, drops if declined. */
+function send(args: unknown[]) {
+  ensureConsentListener();
+  const state = consentState();
+  if (state === "granted") {
+    injectPixel();
+    window.fbq?.(...args);
+  } else if (state === "unknown") {
+    pendingEvents.push(args);
+  }
+}
+
+/* Loads the pixel, but only if the visitor has accepted. */
+export function loadMetaPixel() {
+  if (typeof window === "undefined") return;
+  ensureConsentListener();
+  if (consentState() === "granted") injectPixel();
+}
+
+/* One PageView per page, even if React runs the effect twice. */
+export function trackMetaPageView(path: string) {
+  if (typeof window === "undefined") return;
+  ensureConsentListener();
+  const state = consentState();
+  // Without a choice yet, the PageView for the current page is sent on accept.
+  if (state === "granted") sendPageView(path);
 }
 
 /* Sends a standard event. */
 export function trackMetaEvent(event: string, params?: Record<string, unknown>) {
   if (typeof window === "undefined") return;
-  loadMetaPixel();
-  window.fbq?.("track", event, params);
+  send(["track", event, params]);
 }
 
 /* Sends a custom (non-standard) event. */
 export function trackMetaCustomEvent(event: string, params?: Record<string, unknown>) {
   if (typeof window === "undefined") return;
-  loadMetaPixel();
-  window.fbq?.("trackCustom", event, params);
+  send(["trackCustom", event, params]);
 }

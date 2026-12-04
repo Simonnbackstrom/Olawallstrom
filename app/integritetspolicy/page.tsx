@@ -47,9 +47,11 @@ export default function IntegritetspolicyPage() {
             </li>
             <li>
               <strong>Kakor (cookies):</strong> används för att förbättra din upplevelse av
-              webbplatsen. Vi använder även Meta-pixeln för att mäta och förbättra våra annonser
-              på Facebook och Instagram. Den skickar uppgifter om ditt besök, till exempel
-              IP-adress och vilka sidor du besöker, till Meta.
+              webbplatsen. Om du godkänner det i cookie-bannern använder vi även Meta-pixeln för
+              att mäta och förbättra våra annonser på Facebook och Instagram. Den skickar då
+              uppgifter om ditt besök, till exempel IP-adress och vilka sidor du besöker, till
+              Meta. Utan ditt godkännande laddas inte Meta-pixeln. Du kan ändra ditt val när som
+              helst via &quot;Cookie-inställningar&quot; längst ner på sidan.
             </li>
           </ul>
 
@@ -126,7 +128,7 @@ export default function IntegritetspolicyPage() {
           </p>
 
           <p className="text-[0.85rem] text-muted mt-12 pt-6 border-t border-[color:var(--border-soft)]">
-            Åkersberga, 1 augusti 2025.
+            Åkersberga, 4 december 2026.
           </p>
         </div>
       </section>

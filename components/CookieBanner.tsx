@@ -98,7 +98,7 @@ export default function CookieBanner() {
                   Vi använder kakor.
                 </h2>
                 <p className="mt-0.5 text-[0.82rem] leading-relaxed text-ink-soft">
-                  Nödvändiga kakor behövs för att sajten ska fungera, och vi använder Meta-pixeln för att mäta våra annonser. Analys bestämmer du själv.{" "}
+                  Nödvändiga kakor behövs för att sajten ska fungera. Om du godkänner använder vi också Meta-pixeln för att mäta våra annonser.{" "}
                   <Link
                     href="/integritetspolicy"
                     className="underline underline-offset-4 text-[color:var(--marin)] hover:text-[color:var(--glod)]"
@@ -141,10 +141,10 @@ export default function CookieBanner() {
                   />
                   <span className="min-w-0 flex-1">
                     <span className="block font-semibold text-[0.85rem] text-[color:var(--marin)]">
-                      Analys & förbättring
+                      Analys & marknadsföring
                     </span>
                     <span className="block text-[0.78rem] text-ink-soft leading-snug">
-                      Anonym statistik så vi kan göra sidan bättre.
+                      Meta-pixeln mäter hur våra annonser på Facebook och Instagram fungerar.
                     </span>
                   </span>
                 </label>

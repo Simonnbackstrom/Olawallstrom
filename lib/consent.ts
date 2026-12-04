@@ -1,7 +1,8 @@
 /* Cookie consent stored in the visitor's browser. Shared by the banner and trackers. */
 
 export const CONSENT_STORAGE_KEY = "ow-cookie-consent";
-const CONSENT_VERSION = 2;
+// v3: Meta-pixeln flyttades in under "Analys & marknadsföring" (dec 2026), så alla väljer på nytt.
+const CONSENT_VERSION = 3;
 
 export type ConsentPrefs = {
   version: number;
