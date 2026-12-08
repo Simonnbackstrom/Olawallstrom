@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect } from "react";
-import { trackMetaEvent } from "@/lib/metaPixel";
+import { trackBookingOnce } from "@/lib/metaPixel";
 
 type Props = {
   /** Set only when Calendly redirected here right after a booking. */
@@ -30,21 +30,16 @@ function remember(key: string) {
 
 /*
  * After a Calendly booking (Calendly redirects here with the event details):
- * - Meta: Schedule + Lead, once per booking.
  * - Brevo: adds the person to "Strategisamtal bokade", which sends the prep email.
- * Calendly opens in its own tab, so the site cannot see the booking any other way.
+ * - Meta: Schedule + Lead, unless the embedded calendar on /strategisession already
+ *   sent them for this booking (same booking id → counted once).
  */
 export default function BookingTracker({ bookingId, firstName, email }: Props) {
   useEffect(() => {
     if (!bookingId) return;
 
-    const metaKey = `meta-booking-${bookingId}`;
-    if (once(metaKey)) {
-      remember(metaKey);
-      const params = { content_name: "Strategisession" };
-      trackMetaEvent("Schedule", params);
-      trackMetaEvent("Lead", params);
-    }
+    // Already sent by the embedded calendar on /strategisession for on-site bookings.
+    trackBookingOnce(bookingId);
 
     const brevoKey = `brevo-booking-${bookingId}`;
     if (email && once(brevoKey) && !inFlight.has(brevoKey)) {

@@ -1,14 +1,47 @@
 "use client";
 
 import { useState } from "react";
-import Image from "next/image";
+import VideoCover from "@/components/VideoCover";
+
+type Props = {
+  src: string;
+  /** Cover photo shown before play. */
+  image?: string;
+  imagePosition?: string;
+  subtitle?: string;
+  sizes?: string;
+  /** Embed URL (e.g. Vimeo) shown instead if the mp4 is missing or can't be played. */
+  fallbackEmbed?: string;
+};
 
 /*
  * Ola's video, self-hosted. Nothing is downloaded until the visitor presses play:
- * the cover (photo + play button) is shown first, then swapped for the video.
+ * the cover (photo + play button) is shown first, then swapped for the video with
+ * the browser's own controls (play/pause, time, volume, fullscreen).
+ * Used on /infor-strategisamtalet and /strategisession.
  */
-export default function PrepVideo({ src }: { src: string }) {
+export default function PrepVideo({
+  src,
+  image = "/images/ola-kontakt.jpg",
+  imagePosition = "50% 28%",
+  subtitle = "Tillväxtcoach · 6 min",
+  sizes,
+  fallbackEmbed,
+}: Props) {
   const [playing, setPlaying] = useState(false);
+  const [failed, setFailed] = useState(false);
+
+  if (playing && failed && fallbackEmbed) {
+    return (
+      <iframe
+        src={fallbackEmbed}
+        allow="autoplay; fullscreen; picture-in-picture; encrypted-media"
+        allowFullScreen
+        className="absolute inset-0 h-full w-full bg-black"
+        title="Ola Wallström"
+      />
+    );
+  }
 
   if (playing) {
     return (
@@ -18,37 +51,19 @@ export default function PrepVideo({ src }: { src: string }) {
         controls
         playsInline
         preload="auto"
+        onError={() => setFailed(true)}
         className="absolute inset-0 h-full w-full bg-black"
       />
     );
   }
 
   return (
-    <button
-      type="button"
-      onClick={() => setPlaying(true)}
-      aria-label="Spela filmen"
-      className="group absolute inset-0 h-full w-full cursor-pointer"
-    >
-      <Image
-        src="/images/ola-kontakt.jpg"
-        alt=""
-        fill
-        sizes="(min-width: 768px) 768px, 100vw"
-        className="object-cover object-[50%_28%] opacity-50"
-      />
-      <span className="absolute inset-0 bg-gradient-to-t from-[#0f2742]/90 via-[#0f2742]/25 to-transparent" />
-      <span className="absolute inset-0 flex items-center justify-center">
-        <span className="h-16 w-16 md:h-20 md:w-20 rounded-full bg-[color:var(--glod)] inline-flex items-center justify-center shadow-[0_14px_36px_-8px_rgba(242,106,46,0.85)] transition-transform duration-200 group-hover:scale-105">
-          <svg width="26" height="26" viewBox="0 0 24 24" fill="white" aria-hidden className="ml-1">
-            <polygon points="7 4 20 12 7 20 7 4" />
-          </svg>
-        </span>
-      </span>
-      <span className="absolute left-4 bottom-4 md:left-6 md:bottom-5 text-left leading-tight">
-        <span className="block text-[0.9rem] md:text-[1rem] font-semibold text-white">Ola Wallström</span>
-        <span className="block text-[0.78rem] md:text-[0.85rem] text-white/70">Tillväxtcoach · 6 min</span>
-      </span>
-    </button>
+    <VideoCover
+      onPlay={() => setPlaying(true)}
+      image={image}
+      imagePosition={imagePosition}
+      subtitle={subtitle}
+      sizes={sizes}
+    />
   );
 }
