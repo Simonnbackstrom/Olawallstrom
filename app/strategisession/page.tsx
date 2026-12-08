@@ -7,8 +7,8 @@ import PageFAQ from "@/components/PageFAQ";
 import JsonLd from "@/components/JsonLd";
 import SharedPainPoints from "@/components/SharedPainPoints";
 import PageQualifier from "@/components/PageQualifier";
-import NextSlotsChips from "@/components/NextSlotsChips";
 import BookingReminderPill from "@/components/BookingReminderPill";
+import CalendlyEmbed from "@/components/CalendlyEmbed";
 
 const SITE_URL = "https://olawallstrom.com";
 
@@ -202,8 +202,8 @@ export default function Strategisession() {
         </div>
       </section>
 
-      {/* BOKNINGS-CTA — öppnar Calendly i ny flik */}
-      <section id="boka" className="py-[var(--section-y)] sec-marin">
+      {/* BOKNING — Calendly inbäddad på sidan */}
+      <section id="boka" className="py-[var(--section-y)] sec-marin scroll-mt-20">
         <div className="container-site">
           <div className="max-w-3xl mx-auto text-center">
             <h2 className="reveal reveal-d1 text-[color:var(--papper)]" style={{ fontSize: "clamp(2.1rem, 4.6vw, 3.6rem)" }}>
@@ -212,38 +212,24 @@ export default function Strategisession() {
             <p className="reveal reveal-d2 mt-5 text-[1.05rem] text-[color:var(--papper)]/90 leading-relaxed max-w-xl mx-auto">
               30 minuter, kostnadsfritt. Du går därifrån med konkreta insikter, oavsett om vi jobbar vidare eller inte.
             </p>
-            <div className="reveal reveal-d3 mt-7">
-              <NextSlotsChips />
-            </div>
-            <div className="reveal reveal-d5 mt-10 relative inline-block">
-              <div
-                aria-hidden
-                className="pointer-events-none absolute -inset-3 rounded-full"
-                style={{
-                  background:
-                    "radial-gradient(ellipse at center, rgba(242,106,46,0.45), transparent 65%)",
-                  filter: "blur(18px)",
-                }}
-              />
-              <a
-                href="https://calendly.com/olawallstrom/30min"
-                target="_blank"
-                rel="noopener noreferrer"
-                className="relative inline-flex items-center gap-3 rounded-full bg-[color:var(--glod)] text-[color:var(--marin)] px-8 py-4 text-[1.05rem] font-semibold shadow-[0_18px_40px_-10px_rgba(242,106,46,0.6)] hover:brightness-110 transition"
-              >
-                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round" aria-hidden>
-                  <rect x="3" y="4" width="18" height="18" rx="2" />
-                  <line x1="16" y1="2" x2="16" y2="6" />
-                  <line x1="8" y1="2" x2="8" y2="6" />
-                  <line x1="3" y1="10" x2="21" y2="10" />
-                </svg>
-                Boka kostnadsfritt strategisamtal
-              </a>
-            </div>
-            <p className="reveal reveal-d6 mt-5 text-[0.9rem] text-[color:var(--papper)]/70">
-              Öppnas i ny flik hos Calendly.
-            </p>
           </div>
+
+          <div className="mt-10 md:mt-12">
+            <CalendlyEmbed />
+          </div>
+
+          <p className="mt-6 text-center text-[0.88rem] text-[color:var(--papper)]/70">
+            Syns inte kalendern?{" "}
+            <a
+              href="https://calendly.com/olawallstrom/30min"
+              target="_blank"
+              rel="noopener noreferrer"
+              className="underline underline-offset-2 hover:text-[color:var(--papper)]"
+            >
+              Öppna den hos Calendly
+            </a>
+            .
+          </p>
         </div>
       </section>
 

@@ -12,8 +12,10 @@
  * - PageView                    every page
  * - Lead + CompleteRegistration webinar signup on the paid page /webinar (confirmed by Brevo)
  * - WebinarRegistrationOrganic (custom) webinar signup on /live-webinar (confirmed by Brevo)
- * - Lead + Schedule             meeting booked in Calendly (fired on /infor-strategisamtalet,
- *                               where Calendly redirects after booking)
+ * - Lead + Schedule             meeting booked in Calendly: fired by the embedded calendar on
+ *                               /strategisession the moment the booking is made; for bookings
+ *                               made directly at Calendly, on /infor-strategisamtalet instead.
+ *                               Once per booking (trackBookingOnce), with eventID for Meta.
  * - Lead + Contact              contact form sent (/kontakt)
  * - Lead                        Ägartipset newsletter signup (/inspiration)
  * - WarmupFormSubmitted (custom) webinar warm-up questionnaire sent (/webinar/uppvarmning)
@@ -127,7 +129,7 @@ function ensureConsentListener() {
 }
 
 /* Sends now with consent, waits while the visitor hasn't chosen, drops if declined. */
-function send(args: unknown[]) {
+function send(args: unknown[]): ConsentState {
   ensureConsentListener();
   const state = consentState();
   if (state === "granted") {
@@ -136,6 +138,7 @@ function send(args: unknown[]) {
   } else if (state === "unknown") {
     pendingEvents.push(args);
   }
+  return state;
 }
 
 /* Loads the pixel, but only if the visitor has accepted. */
@@ -164,4 +167,29 @@ export function trackMetaEvent(event: string, params?: Record<string, unknown>) 
 export function trackMetaCustomEvent(event: string, params?: Record<string, unknown>) {
   if (typeof window === "undefined") return;
   send(["trackCustom", event, params]);
+}
+
+/*
+ * Schedule + Lead for one Calendly booking, sent once per booking however many
+ * places report it (the embedded calendar, then the redirect to the prep page).
+ * The booking id is also sent as Meta's eventID, so Meta can drop a duplicate too.
+ * Only marked as sent when the pixel could actually send it (consent given); if the
+ * visitor hasn't chosen yet, the prep page gets another chance after the redirect.
+ */
+export function trackBookingOnce(bookingId: string) {
+  if (typeof window === "undefined" || !bookingId) return;
+  const key = `meta-booking-${bookingId}`;
+  try {
+    if (window.localStorage.getItem(key)) return;
+  } catch {
+    // Storage blocked: Meta's eventID still prevents double counting.
+  }
+  const params = { content_name: "Strategisession" };
+  const scheduled = send(["track", "Schedule", params, { eventID: `schedule-${bookingId}` }]);
+  send(["track", "Lead", params, { eventID: `lead-${bookingId}` }]);
+  if (scheduled === "granted") {
+    try {
+      window.localStorage.setItem(key, "1");
+    } catch {}
+  }
 }
